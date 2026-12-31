@@ -5,7 +5,7 @@ const Render = (() => {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return { ok: false };
 
-  const view = { w: 0, h: 0, half: 800, cw: 1, ch: 1, sky: 1, water: .2, top: 800, city: .95, scale: 1 };
+  const view = { w: 0, h: 0, half: 800, cw: 1, ch: 1, water: .2, top: 800, city: .95, scale: 1 };
   const FLOATS = 8, MAX = 30000, LIGHTS = 8, ART = { w: 2400, h: 562.5 };      // ART: the rendered city in world units at scale 1
   const batch = new Float32Array(MAX * FLOATS);
   const state = { count: 0, puffs: [], lights: [], amb: [0, 0, 0], led: 0, ledLevel: 1, time: 0, power: 1 };
@@ -202,8 +202,6 @@ const Render = (() => {
     view.water = asp < .8 ? .22 : .2;
     view.top = 1000 * (1 - view.water);
     view.city = Math.max(Math.min(.95, Math.max(.80, .80 + (asp - .5) * .12)), view.half / (ART.w / 2 - 4));
-    // how much of the sky is free below the title; tall screens keep their fireworks under it
-    const t = document.getElementById('title').getBoundingClientRect(); view.sky = asp < .8 ? 1 - Math.min(.24, t.bottom / ch / (1 - view.water)) : 1;
     if (canvas.width === w && canvas.height === h && T) return;
     canvas.width = w; canvas.height = h; view.w = w; view.h = h;
     if (T) [T.trail, ...T.mips, ...T.smoke].forEach(drop);

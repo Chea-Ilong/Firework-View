@@ -149,7 +149,7 @@ const Fire = (() => {
 
   // Send a shell up from behind the city to burst at (x, y).
   function launch(type, x, y, o = {}) {
-    y = Math.min(y, o.free ? Render.view.top - 20 : Render.view.top * Render.view.sky - 95 * size());
+    y = Math.min(y, o.free ? Render.view.top - 20 : Render.view.top - 95 * size());
     const x0 = o.from === undefined ? x + rnd(-60, 60) * size() : o.from, T = o.T || .85 + y / 900;
     shells.push({ type, x0, x1: x, y1: y, t: 0, T, o, px: x0, py: 20, tail: o.tail === undefined ? 1 : o.tail, w: rnd(TAU) });
     if (!o.quiet) Sound.lift(x0);

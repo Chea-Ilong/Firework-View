@@ -3,7 +3,6 @@
   const $ = id => document.getElementById(id), body = document.body;
   // Phnom Penh keeps UTC+7 all year. In January the show greets the year that has just begun.
   const ZONE = 7 * 3600e3, now = new Date(Date.now() + ZONE), year = now.getUTCFullYear() + (now.getUTCMonth() === 0 ? 0 : 1), midnight = Date.UTC(year, 0, 1) - ZONE;
-  $('title').textContent = 'សួស្តីឆ្នាំថ្មី ' + String(year).replace(/\d/g, d => String.fromCharCode(0x17E0 + +d));
 
   // A name at the end of the link is written in the sky: /Dara, or ?name=Dara where the page is opened as a file.
   const guest = (() => {
@@ -60,9 +59,9 @@
     const fonts = Promise.all([document.fonts.load('110px Moul', 'សួស្តីឆ្នាំថ្មី'), document.fonts.load('600 110px "Kantumruy Pro"', '2027' + guest), document.fonts.load('110px Moul', guest || ' ')]).catch(() => {});
     Promise.all([Render.load(), Promise.race([fonts, new Promise(r => setTimeout(r, 2500))])]).then(() => {
       const { half, top } = Render.view, open = (k, x, y, o) => Fire.burst(k, x * half, y * top, o);
-      if (still) { if (guest) { Show.named(.7, .84); open('rumduol', -.66, .42, { R: 110 }); open('peony', .66, .42, { R: 105, c: 'red' }); } else { open('willow', 0, .76, { R: 220 }); open('rumduol', -.58, .74, { R: 165 }); open('peony', .6, .76, { R: 160, c: 'red' }); } for (let i = 0; i < 70; i++) { Fire.step(1 / 60); Render.frame(1 / 60); } }
+      if (still) { if (guest) { Show.named(); open('rumduol', -.66, .42, { R: 110 }); open('peony', .66, .42, { R: 105, c: 'red' }); } else { open('willow', 0, .76, { R: 220 }); open('rumduol', -.58, .74, { R: 165 }); open('peony', .6, .76, { R: 160, c: 'red' }); } for (let i = 0; i < 70; i++) { Fire.step(1 / 60); Render.frame(1 / 60); } }
       else if (guest) Render.frame(1 / 60);                  // the name opens the show
-      else { Render.frame(1 / 60); const lift = Render.view.sky < 1 ? .13 : 0; open('willow', -.4, .8 - lift, { R: 205 }); open('peony', .38, .82 - lift * .6, { R: 165, c: 'red' }); }
+      else { Render.frame(1 / 60); open('willow', -.4, .78, { R: 205 }); open('peony', .38, .82, { R: 165, c: 'red' }); }
       stir(); requestAnimationFrame(t => { prev = t; loop(t); }); window.NewYear.ready = true;
       Sound.start();
     }).catch(e => { console.error(e); $('fail').hidden = false; });

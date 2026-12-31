@@ -4,7 +4,7 @@ const Show = (() => {
   let cues = [], clock = 0, auto = true, mode = 'idle', order = [], year = new Date().getFullYear() + 1, name = '';
   const at = (t, fn) => cues.push({ t: clock + t, fn });
   const wide = () => Math.min(V.half * .8, 760);                    // how far out to the sides shells may go
-  const X = f => f * wide(), Y = f => V.top * (V.sky < 1 ? .56 + (V.sky - .10 - .56) * f : .55 + .37 * f);       // f runs from low (0) to high (1)
+  const X = f => f * wide(), Y = f => V.top * (.55 + .37 * f);       // f runs from low (0) to high (1)
 
   // The curved tower fires jets from its floors, the way real city countdowns do.
   function tower(dur, c1 = 'gold', c2 = 'white') {
@@ -28,18 +28,17 @@ const Show = (() => {
     return [name.slice(0, cut), name.slice(cut + 1)];
   }
   const under = () => V.top * (rows().length > 1 ? .16 : narrow() ? .09 : 0);       // how much lower the side shells burst, to keep off the name
-  function named(y = .75, roof = .97) {                                             // roof: how high it may reach, 1 is the top of the sky
+  function named(y = .75, roof = .92) {                                             // roof: how high it may reach, 1 is the top of the sky
     const small = narrow(), km = /[\u1780-\u17FF]/.test(name), lines = rows();
     const two = lines.length > 1, tall = (two ? (small ? 112 : 130) : (small ? 170 : 240)) * (km ? .8 : 1), gap = tall * (km ? 1.7 : 1.12), high = (gap * (lines.length - 1) + tall * (km ? 1.6 : 1)) / 2;
     const mid = Math.min(V.top * y, V.top * roof - high);
     lines.forEach((l, i) => write(l, 0, mid + gap * ((lines.length - 1) / 2 - i), { hold: 5, c: 'gold', c2: 'pink', wide: 1150, tall, max: two ? 1300 : 2300, dot: 2.2, loud: i ? .3 : .8 }));
   }
   const say = t => { document.getElementById('count').textContent = t; }, wish = () => `Happy New Year ${year}` + (name ? `, ${name}` : '');
-  const quiet = v => document.body.classList.toggle('wording', v);       // the title steps aside for words in the sky
 
   const ACTS = {
-    hello() { at(.4, () => { named(.7, V.sky < 1 ? V.sky - .02 : .86); say(wish()); }); flanks(0, 5.6, .8, ['peony', 'ring', 'chrysanthemum', 'fan'], under()); return 7; },      // the title stays up, so together they read as one greeting
-    greeting() { const more = name ? 5.8 : 0; quiet(true); at(.6, khmer); at(6.2, number); if (name) at(11.8, () => named()); at(1.2, () => tower(8 + more, 'gold', 'red')); flanks(1.6, 8, 1.4, ['peony', 'ring', 'fan']); if (name) flanks(10.4, 5, 1.2, ['peony', 'ring', 'fan'], under()); at(11.4 + more, () => quiet(false)); return 12.5 + more; },
+    hello() { at(.4, () => { named(); say(wish()); }); flanks(0, 5.6, .8, ['peony', 'ring', 'chrysanthemum', 'fan'], under()); return 7; },
+    greeting() { const more = name ? 5.8 : 0; at(.6, khmer); at(6.2, number); if (name) at(11.8, () => named()); at(1.2, () => tower(8 + more, 'gold', 'red')); flanks(1.6, 8, 1.4, ['peony', 'ring', 'fan']); if (name) flanks(10.4, 5, 1.2, ['peony', 'ring', 'fan'], under()); return 12.5 + more; },
     opening() { [[-.45, .7], [.4, .9], [0, .55]].forEach(([x, y], i) => at(i * 1.5, () => launch('chrysanthemum', X(x), Y(y), { R: 175 }))); return 6; },
     pairs() { const c = pick(BRIGHT); [[.85, .35], [.55, .65], [.25, .95]].forEach(([x, y], i) => at(i * .9, () => { launch('peony', X(-x), Y(y), { c, R: 130, T: 1.2 }); launch('peony', X(x), Y(y), { c, R: 130, T: 1.2 }); })); at(3.2, () => launch('ring', 0, Y(.75), { c: MATCH[c], R: 190 })); return 7; },
     willows() { [0, -.4, .4, -.8, .8].forEach((x, i) => at(i * .7, () => launch('willow', X(x), Y(.85 - Math.abs(x) * .4), { R: 200 }))); return 9; },
@@ -69,12 +68,12 @@ const Show = (() => {
   }
 
   function begin(m) { cues = []; Fire.clear(); Fire.fade(); mode = m; }
-  function done() { mode = 'idle'; Render.state.ledLevel = 1; quiet(false); }
-  function finale() { begin('finale'); Render.state.ledLevel = 1; quiet(false); at(finaleCues(.1), done); }
+  function done() { mode = 'idle'; Render.state.ledLevel = 1; }
+  function finale() { begin('finale'); Render.state.ledLevel = 1; at(finaleCues(.1), done); }
 
   // `left` is the seconds still to run, so the same code follows the real clock on the night itself.
   function midnight(left = 10.4) {
-    begin('midnight'); quiet(true);
+    begin('midnight');
     const S = Render.state, more = name ? 5.6 : 0;
     for (let k = Math.min(10, Math.floor(left)); k >= 1; k--) at(left - k, () => {
       S.ledLevel = .12 + .88 * (10 - k + 1) / 10; say(k);
@@ -92,7 +91,7 @@ const Show = (() => {
     at(t + 6.8, happy);
     at(t + 12, khmer);
     if (name) at(t + 17.6, () => named());
-    flanks(t + 13, 3, 1, ['palm', 'ring']); if (name) flanks(t + 16.4, 5, 1, ['peony', 'ring', 'fan'], under()); at(t + 17.4 + more, () => quiet(false));
+    flanks(t + 13, 3, 1, ['palm', 'ring']); if (name) flanks(t + 16.4, 5, 1, ['peony', 'ring', 'fan'], under());
     at(finaleCues(t + 17.5 + more), done);
   }
   function step(dt) {
