@@ -8,8 +8,11 @@ const Sound = (() => {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}      // like a video: heard even with the iPhone's silent switch on
     ctx = new AC(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); out = ctx.createGain(); out.gain.value = .95;
-    const press = ctx.createDynamicsCompressor(); press.threshold.value = -14; press.ratio.value = 5; press.attack.value = .004; press.release.value = .25;
-    out.connect(press).connect(ctx.destination);
+    // Loud enough for a phone or a laptop turned low: lift the quiet parts, push the level up, then round off the peaks so nothing crackles.
+    const press = ctx.createDynamicsCompressor(), push = ctx.createGain(), round = ctx.createWaveShaper(), curve = new Float32Array(4097);
+    press.threshold.value = -30; press.knee.value = 18; press.ratio.value = 4; press.attack.value = .003; press.release.value = .22; push.gain.value = 1.2;
+    for (let i = 0; i < 4097; i++) curve[i] = Math.tanh((i / 2048 - 1) * 1.8) * .97; round.curve = curve; round.oversample = '2x';
+    out.connect(press).connect(push).connect(round).connect(ctx.destination);
     // a short city echo off the towers across the river
     const echo = ctx.createConvolver(), len = 1.8 * ctx.sampleRate | 0, b = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); let l = 0; for (let i = 0; i < len; i++) { const t = i / ctx.sampleRate; l += ((R() * 2 - 1) - l) * .2; d[i] = l * Math.exp(-t * 3.2) * Math.min(1, t * 9); } }
