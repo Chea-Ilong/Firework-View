@@ -5,11 +5,22 @@
   const ZONE = 7 * 3600e3, now = new Date(Date.now() + ZONE), year = now.getUTCFullYear() + (now.getUTCMonth() === 0 ? 0 : 1), midnight = Date.UTC(year, 0, 1) - ZONE;
   $('title').textContent = 'សួស្តីឆ្នាំថ្មី ' + String(year).replace(/\d/g, d => String.fromCharCode(0x17E0 + +d));
 
+  // A name at the end of the link is written in the sky: /Dara, or ?name=Dara where the page is opened as a file.
+  const guest = (() => {
+    let s = new URLSearchParams(location.search).get('name') || '';
+    if (!s && self === top && /^http/.test(location.protocol)) { s = location.pathname.split('/').pop(); try { s = decodeURIComponent(s); } catch {} if (/\.[a-z0-9]{2,5}$/i.test(s)) s = ''; }
+    s = s.normalize('NFC').replace(/[_+\s]+/g, ' ').replace(/[\p{Cc}\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu, '').trim();
+    const marks = window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter('km').segment(s), x => x.segment) : Array.from(s);      // whole letters, so Khmer is never cut in half
+    s = marks.slice(0, 32).join('').trim(); if (!/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(s)) return '';
+    return s === s.toLowerCase() ? s.replace(/(^|[\s-])(\p{Script=Latin})/gu, (m, a, b) => a + b.toUpperCase()) : s;      // dara -> Dara
+  })();
+  if (guest) document.title = `Happy New Year, ${guest}`;
+
   if (!Render.ok) $('fail').hidden = false;
   else {
     const sky = $('sky'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; let asleep = still, rang = Date.now() >= midnight;
     if (still) { Fire.calm = .35; Show.auto = false; }
-    Show.year = year; Fire.cap = Math.min(innerWidth, innerHeight) < 500 || (navigator.hardwareConcurrency || 8) <= 4 ? 9000 : 17000;
+    Show.year = year; Show.name = guest; Fire.cap = Math.min(innerWidth, innerHeight) < 500 || (navigator.hardwareConcurrency || 8) <= 4 ? 9000 : 17000;
 
     // the real countdown starts by itself on the night
     setInterval(() => { const ms = midnight - Date.now(); if (!rang && ms <= 10400) { rang = true; if (ms > 0) { asleep = false; Show.midnight(ms / 1000); } } }, 200);
@@ -44,10 +55,11 @@
     if (window.ResizeObserver) new ResizeObserver(refit).observe(sky); addEventListener('resize', refit); addEventListener('orientationchange', refit); document.fonts.ready.then(refit);
     for (const e of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(e, v => v.preventDefault(), { passive: false });      // no pinch, zoom or long-press menu over the show
     window.NewYear = { advance, frame: Render.frame, stop() { asleep = true; } };
-    const fonts = Promise.all([document.fonts.load('110px Moul', 'សួស្តីឆ្នាំថ្មី'), document.fonts.load('600 110px "Kantumruy Pro"', '2027')]).catch(() => {});
+    const fonts = Promise.all([document.fonts.load('110px Moul', 'សួស្តីឆ្នាំថ្មី'), document.fonts.load('600 110px "Kantumruy Pro"', '2027' + guest), document.fonts.load('110px Moul', guest || ' ')]).catch(() => {});
     Promise.all([Render.load(), Promise.race([fonts, new Promise(r => setTimeout(r, 2500))])]).then(() => {
       const { half, top } = Render.view, open = (k, x, y, o) => Fire.burst(k, x * half, y * top, o);
-      if (still) { open('willow', 0, .76, { R: 220 }); open('rumduol', -.58, .74, { R: 165 }); open('peony', .6, .76, { R: 160, c: 'red' }); for (let i = 0; i < 70; i++) { Fire.step(1 / 60); Render.frame(1 / 60); } }
+      if (still) { if (guest) { Show.named(.7, .84); open('rumduol', -.66, .42, { R: 110 }); open('peony', .66, .42, { R: 105, c: 'red' }); } else { open('willow', 0, .76, { R: 220 }); open('rumduol', -.58, .74, { R: 165 }); open('peony', .6, .76, { R: 160, c: 'red' }); } for (let i = 0; i < 70; i++) { Fire.step(1 / 60); Render.frame(1 / 60); } }
+      else if (guest) Render.frame(1 / 60);                  // the name opens the show
       else { Render.frame(1 / 60); const lift = Render.view.sky < 1 ? .13 : 0; open('willow', -.4, .8 - lift, { R: 205 }); open('peony', .38, .82 - lift * .6, { R: 165, c: 'red' }); }
       stir(); requestAnimationFrame(t => { prev = t; loop(t); }); window.NewYear.ready = true;
     }).catch(e => { console.error(e); $('fail').hidden = false; });
