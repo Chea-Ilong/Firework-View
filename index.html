@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phnom Penh New Year</title>
+<meta name="description" content="A full-screen New Year fireworks show over a 3D-rendered Phnom Penh at night, reflected in the river. It plays by itself with recorded firework sounds; tap or drag in the sky to launch more. At midnight in Phnom Penh it counts down and writes the greeting in sparks. Fireworks simulator, virtual fireworks display, New Year countdown.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600&family=Moul&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky" tabindex="0" role="img" aria-label="Fireworks over Phnom Penh at night. Tap, or press Enter, to launch one."></canvas>
+<h1 id="title" lang="km">សួស្តីឆ្នាំថ្មី ២០២៧</h1>
+<p id="count" role="status" aria-live="assertive"></p>
+<p id="fail" hidden>This browser can't draw the show because WebGL 2 is switched off. Turn on hardware acceleration, or open the page in another browser.</p>
+
+<script src="js/city-data.js"></script>
+<script src="js/sound-data.js"></script>
+<script src="js/render.js"></script>
+<script src="js/fireworks.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/show.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
