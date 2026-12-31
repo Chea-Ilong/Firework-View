@@ -29,7 +29,9 @@
     const tapAt = (x, y) => { asleep = false; Fire.launch('any', x, Math.max(260 * Render.view.city, y), { T: .8, free: true, R: Fire.rnd(140, 185) }); };
     let last = null, rest;
     const stir = () => { body.classList.remove('idle'); clearTimeout(rest); rest = setTimeout(() => body.classList.add('idle'), 3000); };
-    for (const e of ['pointerdown', 'pointerup', 'keydown', 'touchend']) addEventListener(e, () => Sound.start(), { capture: true, passive: true });   // browsers allow sound only after a gesture
+    // Ask for sound right away. Most browsers refuse until the first tap or key, so ask again on each one, and when the page comes back into view.
+    for (const e of ['pointerdown', 'pointerup', 'click', 'keydown', 'touchend']) addEventListener(e, () => Sound.start(), { capture: true, passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) Sound.start(); });
     sky.onpointerdown = e => { stir(); if (e.button) return; const p = Render.toWorld(e.clientX, e.clientY); last = p; try { sky.setPointerCapture(e.pointerId); } catch {} if (p[1] > 0) tapAt(...p); };
     sky.onpointermove = e => { stir(); if (!last || !(e.buttons & 1)) return; const p = Render.toWorld(e.clientX, e.clientY); if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 130 && p[1] > 0) { last = p; tapAt(...p); } };
     sky.onpointerup = sky.onpointercancel = () => { last = null; };
@@ -62,6 +64,7 @@
       else if (guest) Render.frame(1 / 60);                  // the name opens the show
       else { Render.frame(1 / 60); const lift = Render.view.sky < 1 ? .13 : 0; open('willow', -.4, .8 - lift, { R: 205 }); open('peony', .38, .82 - lift * .6, { R: 165, c: 'red' }); }
       stir(); requestAnimationFrame(t => { prev = t; loop(t); }); window.NewYear.ready = true;
+      Sound.start();
     }).catch(e => { console.error(e); $('fail').hidden = false; });
   }
 }
